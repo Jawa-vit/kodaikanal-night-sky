@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Kodaikanal Night Sky</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= STAR BACKGROUND ================= -->
+<canvas id="starfield"></canvas>
+<!-- ========== SIDE PLANETS (IMAGE PLANETS + CSS MOONS) ========== -->
+
+<div class="side-planets left">
+
+    <!-- Planet 1 -->
+    <div class="planet-system">
+        <img src="./assets/mars.png" class="planet-img">
+
+        <div class="moon-orbit small"><span class="moon"></span></div>
+        <div class="moon-orbit large"><span class="moon"></span></div>
+    </div>
+
+    <!-- Planet 2 -->
+    <div class="planet-system">
+        <img src="./assets/earth.png" class="planet-img">
+
+        <div class="moon-orbit medium"><span class="moon"></span></div>
+    </div>
+
+</div>
+
+<div class="side-planets right">
+
+    <!-- Planet 3 -->
+    <div class="planet-system big">
+        <img src="./assets/saturn.png" class="planet-img">
+
+        <div class="moon-orbit small"><span class="moon"></span></div>
+        <div class="moon-orbit medium"><span class="moon"></span></div>
+        <div class="moon-orbit large"><span class="moon"></span></div>
+    </div>
+
+</div>
+
+
+
+
+<!-- ================= SOLAR SYSTEM DECOR ================= -->
+<div class="solar-system">
+    <div class="sun"></div>
+
+    <div class="orbit mercury"><span></span></div>
+    <div class="orbit venus"><span></span></div>
+    <div class="orbit earth"><span></span></div>
+    <div class="orbit mars"><span></span></div>
+    <div class="orbit jupiter"><span></span></div>
+    <div class="orbit saturn"><span></span></div>
+    <div class="orbit uranus"><span></span></div>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+    <div class="header-title">
+        <h1>🌌 Kodaikanal Night Sky</h1>
+
+        <a href="../my-solar-system new/solar_system_with_search.html" class="live-link" target="_blank">
+    🔴 LIVE PLANETS
+</a>
+
+    </div>
+
+    <p>Planet rise, set & transit times (IST / UTC / LST)</p>
+</header>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="content">
+
+    <!-- ===== Observation Input ===== -->
+    <section class="card input-card">
+        <h2 class="section-title">🕒 Observation Time</h2>
+        <p class="section-subtitle">IST / UTC / LST</p>
+
+        <div id="error-message" class="alert alert-error" style="display:none;"></div>
+
+        <form id="astronomy-form" class="form-grid">
+
+            <div class="form-group">
+                <label>📅 Date</label>
+                <input type="date" id="date-input" required>
+            </div>
+
+            <div class="form-group">
+                <label>⏰ Clock Time (HH:MM)</label>
+                <input type="time" id="time-input" required>
+            </div>
+
+            <div class="form-group">
+                <label>🌍 You are entering time in</label>
+                <select id="timezone-input">
+                    <option value="IST">IST (UTC+5:30)</option>
+                    <option value="UTC">UTC</option>
+                </select>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="btn primary glow">🚀 Compute</button>
+                <button type="button" id="browser-time-btn" class="btn secondary">
+                    ⏱ Use current browser time (IST)
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- ================= RESULTS ================= -->
+    <section id="results-container" style="display:none;">
+
+        <!-- ===== Sun Status ===== -->
+        <section class="card">
+            <h2 class="section-title">☀️ Sun & Planets at This Instant</h2>
+            <p style="text-align:center;">Sun altitude: <strong id="sun-alt">--</strong></p>
+            <div id="sky-status" class="badge"></div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Planet</th>
+                            <th>Altitude (°)</th>
+                            <th>Azimuth (°)</th>
+                            <th>Distance (AU)</th>
+                            <th>Visibility</th>
+                        </tr>
+                    </thead>
+                    <tbody id="instant-planets-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== Planet Rise / Set ===== -->
+        <section class="card">
+            <h2 class="section-title">🪐 Planetrise / Planetset — <span id="table-date"></span></h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Planet</th>
+                            <th>Rise (IST)</th>
+                            <th>Set (IST)</th>
+                            <th>Transit (IST)</th>
+                            <th>Rise (UTC)</th>
+                            <th>Set (UTC)</th>
+                            <th>Transit (UTC)</th>
+                            <th>Max Alt (°)</th>
+                            <th>LST (h)</th>
+                            <th>Comment</th>
+                        </tr>
+                    </thead>
+                    <tbody id="planet-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== Bright Stars ===== -->
+        <section class="card">
+            <h2 class="section-title">⭐ Bright Stars — <span id="star-table-date"></span></h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Star</th>
+                            <th>Rise (IST)</th>
+                            <th>Set (IST)</th>
+                            <th>Transit (IST)</th>
+                            <th>Rise (UTC)</th>
+                            <th>Set (UTC)</th>
+                            <th>Transit (UTC)</th>
+                            <th>Max Alt (°)</th>
+                            <th>LST (h)</th>
+                            <th>Comment</th>
+                        </tr>
+                    </thead>
+                    <tbody id="star-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+    Developed by KSO I-Lab Team
+</footer>
+
+<!-- ================= JS ================= -->
+<script src="planets.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
